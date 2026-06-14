@@ -30,7 +30,7 @@ On every request to `/upi/pay` or `/upi/register`:
 ```bash
 docker run -d --name kong \
   -p 8000:8000 -p 8001:8001 \
-  --add-host=host.docker.internal:host-gateway \
+  --add-host=host.docker.internal:192.168.64.1 \
   -e KONG_DATABASE=off \
   -e KONG_DECLARATIVE_CONFIG=/etc/kong/kong.yml \
   -e KONG_PLUGINS=bundled,shield-check \
@@ -39,11 +39,13 @@ docker run -d --name kong \
   kong:3.9
 ```
 
+> **Note on `192.168.64.1`:** This is the Mac's Docker Desktop bridge interface. Find yours with `ifconfig | grep "192.168.6"` and replace the IP if different.
+
 **Flag explanations:**
 
 | Flag | Purpose |
 |------|---------|
-| `--add-host=host.docker.internal:host-gateway` | Lets Kong (in Docker) reach Shield and mock services running on the Mac host |
+| `--add-host=host.docker.internal:192.168.64.1` | Maps `host.docker.internal` to the Mac's Docker bridge IP so Kong can reach Shield and mock services on the host |
 | `KONG_DATABASE=off` | DB-less mode — config loaded from `kong.yml` file, no database needed |
 | `KONG_DECLARATIVE_CONFIG` | Path to `kong.yml` inside the container |
 | `KONG_PLUGINS=bundled,shield-check` | Load built-in plugins + our custom plugin |
