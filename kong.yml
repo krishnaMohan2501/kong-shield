@@ -1,0 +1,34 @@
+_format_version: "3.0"
+
+services:
+  - name: mock-transaction
+    url: http://host.docker.internal:9001
+    routes:
+      - name: payment-route
+        paths:
+          - /upi/pay
+        methods:
+          - POST
+        strip_path: false
+        plugins:
+          - name: shield-check
+            config:
+              shield_url: http://host.docker.internal:8082/check
+              connect_timeout: 45
+              fail_closed: true
+
+  - name: mock-onboarding
+    url: http://host.docker.internal:9002
+    routes:
+      - name: onboarding-route
+        paths:
+          - /upi/register
+        methods:
+          - POST
+        strip_path: false
+        plugins:
+          - name: shield-check
+            config:
+              shield_url: http://host.docker.internal:8082/check
+              connect_timeout: 45
+              fail_closed: true
